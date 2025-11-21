@@ -1,36 +1,145 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crypto Exchange Latency Topology
 
-## Getting Started
+A real-time visualization of network latency between global cryptocurrency exchanges using Next.js, Three.js, and Cloudflare API.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Interactive 3D Globe**: Visualize exchange locations worldwide
+- **Real-time Latency Data**: Live latency measurements between exchanges
+- **Multi-Cloud Provider Support**: AWS, GCP, Azure exchange locations
+- **Responsive Dashboard**: Network statistics and latency charts
+- **Hybrid Data Architecture**: API-first with simulation fallback
+- **Theme**: Dark and light theme
+
+
+## Tech Stack
+
+- **Frontend**: Next.js 14, React, TypeScript
+- **3D Visualization**: Three.js, React Three Fiber
+- **State Management**: Zustand
+- **Styling**: Tailwind CSS
+- **API**: Cloudflare Radar API (with simulation fallback)
+- **Data Fetching**: SWR for caching and real-time updates
+
+## Architecture
+
+### Data Flow
+1. **API Layer**: Fetches real latency data from Cloudflare
+2. **Transformation**: Converts API data to latency pairs between exchanges
+3. **Fallback**: Uses geographical simulation when API unavailable
+4. **Visualization**: Renders 3D globe with arcs and markers
+5. **State**: Managed via Zustand store with real-time updates
+
+### Key Components
+- `GlobeVisualization`: Three.js globe with exchange markers and latency arcs
+- `LatencyChart`: Real-time chart showing provider latency trends
+- `StatsPanel`: Network statistics (avg/min/max latency)
+- `useLatencyData`: SWR hook for data fetching and caching
+
+## Setup Instructions
+
+1. **Clone and Install**
+   ```bash
+   git clone <your-repo-url>
+   cd topology
+   npm install
+   ```
+
+   or
+   **Extract the reposatory folder**
+
+2. **Environment Variables**
+   Create `.env.local`:
+   ```
+   CLOUDFLARE_API_TOKEN=your_token_here
+   CLOUDFLARE_ACCOUNT_ID=your_account_id
+   ```
+
+3. **Run Development Server**
+   ```bash
+   npm run dev
+   ```
+
+4. **Build for Production**
+   ```bash
+   npm run build
+   npm start
+   ```
+
+## API Integration
+
+- **Primary**: Cloudflare Radar API (free tier)
+- **Fallback**: Distance-based latency simulation
+- **Real-time**: 5-second refresh intervals
+- **Error Handling**: Graceful degradation to simulation
+
+## Project Structure
+
+```
+topology/
+├── app/                    # Next.js app router
+│   ├── api/               # API routes
+│   ├── globals.css        # Global styles
+│   └── page.tsx          # Main page
+├── components/            # React components
+│   ├── Globe/            # 3D visualization
+│   └── Dashboard/        # Stats and charts
+├── lib/                  # Business logic
+│   ├── apiIntegration.ts # API handling
+│   ├── exchangeData.ts   # Static exchange data
+│   └── latencySimulator.ts # Fallback simulation
+├── hooks/                # Custom React hooks
+├── store/                # Zustand state management
+└── types/                # TypeScript definitions
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Architecture Diagram
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```mermaid
+graph TB
+    A[User Interface] --> B[useLatencyData Hook]
+    B --> C[SWR Cache]
+    C --> D[fetchHybridLatencyData]
+    D --> E{API Available?}
+    E -->|Yes| F[Cloudflare API]
+    E -->|No| G[Latency Simulator]
+    F --> H[Transform Data]
+    G --> H
+    H --> I[Zustand Store]
+    I --> J[Globe Visualization]
+    I --> K[Dashboard Components]
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API Documentation
 
-## Learn More
+### GET /api/cloudflare-latency
 
-To learn more about Next.js, take a look at the following resources:
+Fetches latency data from Cloudflare API.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "result": {
+      "latency": 45.2,
+      "location": "global"
+    }
+  }
+}
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Demo
 
-## Deploy on Vercel
+Visit [http://localhost:3000](http://localhost:3000) after running `npm run dev` to see the application in action.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Contributing
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License.

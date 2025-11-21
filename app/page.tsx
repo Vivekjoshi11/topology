@@ -1,63 +1,82 @@
-import Image from "next/image";
+// app/page.tsx
+'use client';
+
+import dynamic from 'next/dynamic';
+import { useLatencyData } from '@/hooks/useLatencyData';
+import { useLatencyStore } from '@/store/useLatencyStore';
+import Header from '@/components/Layout/Header';
+import LatencyChart from '@/components/Dashboard/LatencyChart';
+import StatsPanel from '@/components/Dashboard/StatsPanel';
+import Legend from '@/components/Dashboard/Legend';
+
+// Dynamically import Globe to avoid SSR issues with Three.js
+const GlobeVisualization = dynamic(
+  () => import('@/components/Globe/GlobeVisualization'),
+  { 
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[600px] md:h-[700px] lg:h-[800px] bg-gray-900 rounded-lg flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4"></div>
+          <p className="text-white text-lg">Loading 3D Globe...</p>
+        </div>
+      </div>
+    )
+  }
+);
 
 export default function Home() {
+  // Initialize data fetching
+  useLatencyData();
+  const { theme } = useLatencyStore();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className={`min-h-screen ${theme === 'dark' ? 'bg-black' : 'bg-linear-to-br from-gray-50 via-blue-50 to-purple-50'}`}>
+      <Header />
+
+      <main className="container mx-auto px-4 py-6 lg:py-8">
+        {/* Two-column layout */}
+        <div className="flex gap-8 min-h-[800px]">
+          {/* Left side - Globe (60% width) */}
+          <div className="w-3/5">
+            <div className="sticky top-0">
+              <GlobeVisualization />
+            </div>
+          </div>
+
+          {/* Right side - Dashboard panels (40% width) */}
+          <div className="w-2/5">
+            <div className="space-y-6 pr-4">
+              {/* Fixed top section */}
+              <div className="space-y-6">
+                {/* Controls */}
+                <div className="bg-linear-to-br from-blue-900/90 to-purple-900/90 backdrop-blur-md text-white p-4 rounded-xl shadow-lg border border-blue-400/20">
+                  <div className="font-bold mb-2 text-blue-200">🎮 Controls</div>
+                  <div className="space-y-1 text-xs text-blue-100">
+                    <div>🖱️ Drag - Rotate Globe</div>
+                    <div>🔍 Scroll - Zoom In/Out</div>
+                    <div>👆 Click Areas - View Region Details</div>
+                  </div>
+                </div>
+
+                {/* Legend */}
+                <Legend />
+
+                {/* Stats Panel */}
+                <StatsPanel />
+              </div>
+
+              
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mt-8">
+          <LatencyChart />
+              <footer className="text-center text-gray-600 text-sm pt-6 border-t border-gray-200 mt-6">
+                <p>GoQuant Latency Topology Visualizer - Real-time network monitoring</p>
+                <p className="mt-2">Data refreshes every 5 seconds</p>
+              </footer>
         </div>
       </main>
     </div>
